@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picture-memory multiplication</title>
+<meta name="claude:search" content="A practice tool for long multiplication where the digits you may not write down are held with a picture-recognition memory trick. A coach walks through each step; to store a digit you study one picture from a row of ten, and to recall it you pick the familiar picture from the row. Compact squared-paper worksheet beside the coach, with a submit-and-check review at the end. A mental arithmetic and recognition memory trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, focused workbook; one thing asked of you at a time
+   IDEA: a squared exercise sheet beside a deck of picture cards
+   PICTURE: the live worksheet and the coach's picture card
+   COLOUR and TYPE: paper white, ink navy, highlighter yellow = "now", teal = stored in a picture; Atkinson Hyperlegible, Plex Mono digits
+   LAYOUT: one toolbar; worksheet left, coach right, whole app fits the window; stacks under 640px */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f8,#0e131b);--paper:light-dark(#fff,#161d29);--sq:light-dark(#e3eaf5,#222c3d);--ink:light-dark(#16223a,#e4eaf5);--mute:light-dark(#5b6880,#97a3b8);--line:light-dark(#c8d2e2,#2d3a52);--hi:#ffe14f;--hiInk:#1c1a0c;--st:light-dark(#0d7068,#45c4b4);--stBg:light-dark(#dff3ef,#12302c);--bad:light-dark(#b93d0b,#ff9363);--ok:light-dark(#157a3b,#62d28d);--c:40px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html:root[data-app-theme=dark]{color-scheme:dark}html:root[data-app-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--st);outline-offset:2px}
+@media (min-width:640px) and (min-height:460px){body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{padding:10px 14px 8px;max-width:1240px;width:100%;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.meta{display:flex;align-items:center;gap:12px;margin-left:auto;order:1}
+.setup{order:2;flex-basis:100%}
+.meta .btn{height:34px;padding:0 12px;font-size:14px}
+.meta .how summary{height:34px}
+h1{font-size:21px;line-height:1.1;margin:0}
+.setup{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.setup input.num{width:auto;min-width:64px;height:40px;padding:0 8px;font:600 18px/1 "IBM Plex Mono",ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.setup .x{font-weight:700}
+.setup select{height:40px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:15px}
+.chk{display:flex;align-items:center;gap:6px;font-size:15px;height:40px}
+.chk input{width:18px;height:18px}
+.btn{height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-weight:700;font-size:15px}
+.btn.go{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.how{position:relative;font-size:15px}
+.how summary{cursor:pointer;color:var(--mute);height:40px;display:flex;align-items:center}
+.how p{margin:0}.how>div{position:absolute;z-index:5;right:0;top:42px;width:min(340px,80vw);margin:0;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0/.15)}
+.htext{margin-top:8px!important}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;height:40px}
+.seg button{border:0;background:var(--paper);padding:0 12px;font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.grp{display:contents}
+body[data-mode=drill] .mult,body[data-mode=mult] .drill{display:none!important}
+.notice{margin:6px 0 0;font-size:14px;color:var(--bad)}
+.notice:empty{display:none}
+</style>
+<header class="top">
+  <div class="bar">
+    <h1>Picture-memory multiplication</h1>
+    <div class="meta">
+      <button type="button" class="btn" id="theme" aria-label="Colour theme">Theme: Dark</button>
+      <details class="how"><summary>How it works</summary><div><p>Work the multiplication in your head. Digits of the final answer you may write. Every other digit you store by looking at one picture from a hidden row of ten; the picture's position in the row is the digit. Later you see the whole row, pick the picture that looks familiar, and its position gives the digit back.</p><p class="htext">Memory drill tests the picture trick on its own: you study pictures without being told their digits, then pick each one out of its row of ten. Turn on mental math to add arithmetic between pictures, like a real problem. Web photos are fetched fresh from Wikimedia Commons each session; without a connection the app draws scenes instead.<span id="credit" style="display:block;margin-top:8px;color:var(--mute);font-size:13px"></span></p></div></details>
+    </div>
+    <div class="setup">
+      <div class="seg" role="group" aria-label="Mode"><button type="button" id="mMult" aria-pressed="true">Multiply</button><button type="button" id="mDrill" aria-pressed="false">Memory drill</button></div>
+      <span class="grp mult"><input id="inA" class="num" inputmode="numeric" autocomplete="off" maxlength="10" size="3" value="54" aria-label="First number">
+      <span class="x">×</span>
+      <input id="inB" class="num" inputmode="numeric" autocomplete="off" maxlength="10" size="3" value="28" aria-label="Second number">
+</span>
+      <span class="grp drill"><label class="chk">Pictures <select id="dn" aria-label="Pictures to remember"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label><label class="chk"><input type="checkbox" id="dfill"> Mental math between</label></span>
+      <button type="button" class="btn go" id="start">Start</button>
+      <span class="grp mult"><button type="button" class="btn" id="rnd">Random</button><select id="size" aria-label="Random problem size"><option value="2">2 × 2</option><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option><option value="9">9 × 9</option><option value="10">10 × 10</option></select></span>
+      <select id="src" aria-label="Pictures"><option value="scene">Scenes</option><option value="pattern">Patterns</option><option value="web">Web photos</option></select>
+      <label class="chk"><input type="checkbox" id="lbl" checked> Digit labels</label>
+
+    </div>
+  </div>
+  <p class="notice" id="notice"></p>
+</header>
+
+<style>
+.work{display:grid;gap:12px;padding:0 14px 14px;max-width:1240px;width:100%;margin:0 auto}
+@media (min-width:640px){.work{grid-template-columns:auto minmax(0,1fr);align-items:start}}
+.sheet{background-color:var(--paper);background-image:linear-gradient(var(--sq) 1px,transparent 1px),linear-gradient(90deg,var(--sq) 1px,transparent 1px);background-size:var(--c) var(--c);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.grid{display:grid;grid-auto-columns:var(--c);grid-auto-rows:var(--c);row-gap:calc(var(--c) * .15)}
+.cell{display:grid;place-items:center;font:600 calc(var(--c) * .58)/1 "IBM Plex Mono",ui-monospace,monospace;border-radius:6px}
+.cell.op{background:light-dark(color-mix(in srgb,var(--hi) 40%,transparent),rgb(255 225 79/.16));color:light-dark(var(--ink),var(--hi))}
+.rule{align-self:end;border-bottom:2px solid var(--ink);margin-bottom:-4px;pointer-events:none}
+.slot{border:2px dashed var(--line);margin:max(2px,calc(var(--c) * .07));border-radius:calc(var(--c) * .18)}
+.slot.stored{border:2px solid var(--st);background:var(--stBg);color:var(--st);font-size:max(9px,calc(var(--c) * .3))}
+.slot.spent{border:2px solid var(--line);color:var(--mute);font-size:max(9px,calc(var(--c) * .3));background:transparent}
+.slot.direct{border:none;color:var(--mute);font-size:calc(var(--c) * .45)}
+.now{background:var(--hi)!important;color:var(--hiInk)!important;border-color:var(--hiInk)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 50%,transparent)}
+.ans{width:calc(var(--c) - 4px);height:calc(var(--c) - 4px);margin:2px;text-align:center;font:600 calc(var(--c) * .6)/1 "IBM Plex Mono",ui-monospace,monospace;border:2px solid var(--ink);border-radius:7px;background:var(--paper);padding:0}
+.ans.now{outline:none}
+.dsheet{width:168px;display:grid;gap:14px;align-content:start;background:var(--paper);border-radius:8px;padding:4px}
+.dsheet h2{font-size:15px;margin:0 0 6px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700}
+.dot.on{background:var(--stBg);border-color:var(--st);color:var(--st)}
+.dot.ok{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.dot.bad{background:var(--bad);border-color:var(--bad);color:var(--paper)}
+.dot.now{background:var(--hi);border-color:var(--hiInk)}
+.hist{width:100%;font-size:13px;margin:0}
+.hist td,.hist th{padding:4px 2px}
+.legend{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+</style>
+<main class="work">
+  <section class="sheet" aria-label="Worksheet">
+    <div class="grid mult" id="grid"></div>
+    <div class="legend mult"><span><i style="background:var(--hi)"></i>Now</span><span><i style="background:var(--stBg);border:2px solid var(--st)"></i>Held in a picture</span><span><i style="border:2px solid var(--line)"></i>Recalled and used</span></div>
+    <button type="button" class="btn mult" id="submit">Submit &amp; check</button>
+    <div class="drill dsheet" id="dsheet"></div>
+  </section>
+
+<style>
+.coach{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;display:flex;flex-direction:column}
+.act{container-type:inline-size;overflow:auto}
+@media (min-width:640px) and (min-height:460px){.work{height:100%;min-height:0;align-items:stretch}.sheet,.coach{overflow:auto;min-height:0}.act{flex:1;min-height:0;container-type:size}}
+.phase{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.phase b{color:var(--ink);font-size:15px}
+.instr{font-size:17px;line-height:1.4;margin:4px 0 10px;max-width:62ch}
+.ask{font-weight:700;margin:0 0 8px}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,58px));gap:8px}
+.pad button{height:50px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font:600 22px/1 "IBM Plex Mono",ui-monospace,monospace}
+.pad button:hover{border-color:var(--ink)}
+.study{display:grid;justify-items:center}
+.study img{display:block;width:var(--cw,140px);max-width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid var(--line);animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:scale(.97)}}
+.deck{display:grid;grid-template-columns:repeat(var(--cols,5),auto);justify-content:center;gap:8px}
+.card{padding:0;border:3px solid transparent;border-radius:10px;background:var(--bg);overflow:hidden;display:grid;position:relative}
+.card img{display:block;width:var(--cw,140px);height:auto;aspect-ratio:4/3;object-fit:cover}
+.card span{position:absolute;left:4px;top:4px;min-width:24px;height:24px;padding:0 5px;border-radius:6px;background:rgb(0 0 0/.62);color:#fff;font:600 15px/24px "IBM Plex Mono",ui-monospace,monospace;text-align:center}
+.card span:empty{display:none}
+.card:hover{border-color:var(--line)}
+.card.picked{border-color:var(--ink)}
+.card.target{border-color:var(--ok)}.card.wrong{border-color:var(--bad)}
+.fill{width:120px;height:56px;font:600 30px/1 "IBM Plex Mono",ui-monospace,monospace;text-align:center;border:2px solid var(--ink);border-radius:10px;background:var(--paper)}
+.score{font:700 40px/1 "IBM Plex Mono",ui-monospace,monospace;margin:4px 0}
+.misses{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}
+.miss{display:grid;grid-template-columns:auto auto;gap:4px 6px;font-size:12px;color:var(--mute)}
+.miss img{width:104px;aspect-ratio:4/3;border-radius:6px;border:3px solid var(--ok)}
+.miss img+img{border-color:var(--bad)}
+.foot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:52px;padding-top:10px}
+.verdict{font-size:18px}
+.verdict b{font:600 26px/1 "IBM Plex Mono",ui-monospace,monospace;background:var(--hi);color:var(--hiInk);padding:2px 9px;border-radius:6px}
+.hint{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px}
+.chip b{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.fine{font-size:12px;color:var(--mute);margin:4px 0 0}
+.status{font-size:17px;color:var(--mute)}
+.result{font-size:21px;font-weight:700;margin:2px 0 6px}
+.result.good{color:var(--ok)}.result.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td.n{font-family:"IBM Plex Mono",ui-monospace,monospace;text-align:right}
+th.n{text-align:right}
+.tag{font-size:13px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.tag.calc{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.tag.mem{background:color-mix(in srgb,#7c5cff 20%,transparent);color:light-dark(#5a3fd6,#b9a8ff)}
+.tag.okk{color:var(--ok)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td,.stack td.n{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
+</style>
+  <section class="coach" id="coach" aria-live="polite"><p class="status">Preparing pictures…</p></section>
+</main>
+
+<script>
+{
+// LIB-START
+const LM = (() => {
+  const rev = n => String(n).split('').reverse().map(Number);
+  const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten-thousands', 'hundred-thousands', 'millions', 'ten-millions', 'hundred-millions',
+    'billions', 'ten-billions', 'hundred-billions', 'trillions', 'ten-trillions', 'hundred-trillions', 'quadrillions', 'ten-quadrillions',
+    'hundred-quadrillions', 'quintillions', 'ten-quintillions'];
+  const place = c => PLACES[c] || ('10^' + c);
+  function compile(A, B) {
+    const a = rev(A), b = rev(B), N = a.length, M = b.length;
+    const direct = (j, c) => M === 1 || (j === 0 && c === 0);
+    const steps = [], cells = {}, cellList = [];
+    const addCell = (j, c, truth) => { const k = j + ':' + c; cells[k] = { key: k, row: j, col: c, block: cellList.length, truth }; cellList.push(cells[k]); return k; };
+    for (let j = 0; j < M; j++) {
+      const rowT = rev(A * b[j]);
+      for (let i = 0; i < N; i++) {
+        const c = i + j, t = rowT[i] || 0, op = { x: b[j], y: a[i], i, j, carryIn: i > 0, col: c, phase: j };
+        if (direct(j, c)) steps.push({ type: 'write', ...op });
+        else steps.push({ type: 'store', ...op, cell: addCell(j, c, t) });
+      }
+      const c = j + N, t = rowT[N] || 0;
+      if (direct(j, c)) steps.push({ type: 'carryWrite', j, col: c, phase: j });
+      else steps.push({ type: 'carryStore', j, col: c, phase: j, cell: addCell(j, c, t) });
+    }
+    if (M > 1) for (let c = 1; c < N + M; c++) {
+      const keys = [];
+      for (let j = 0; j < M; j++) if (c >= j && c <= j + N && !direct(j, c)) keys.push(j + ':' + c);
+      keys.forEach(k => steps.push({ type: 'recall', cell: k, col: c, phase: 'sum' }));
+      steps.push({ type: 'sum', col: c, cells: keys, first: c === 1, last: c === N + M - 1, phase: 'sum' });
+    }
+    return { A, B, N, M, a, b, steps, cells, cellList, width: N + M, product: BigInt(A) * BigInt(B), direct };
+  }
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function shuffle(arr, r) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+  // Every picture in a session gets a unique (motif, hue) pair; within a block motifs and hues are all different.
+  function allocate(nBlocks, r, motifs = 20, hues = 12) {
+    const used = new Set(), blocks = [];
+    while (blocks.length < nBlocks) {
+      let got = null;
+      for (let t = 0; t < 300 && !got; t++) {
+        const out = [], hs = new Set();
+        for (const m of shuffle([...Array(motifs).keys()], r)) {
+          if (out.length === 10) break;
+          const h = shuffle([...Array(hues).keys()], r).find(h => !hs.has(h) && !used.has(m + '/' + h));
+          if (h !== undefined) { out.push({ motif: m, hue: h, seed: (r() * 4294967296) >>> 0 }); hs.add(h); }
+        }
+        if (out.length === 10) got = out;
+      }
+      if (!got) { used.clear(); continue; }
+      got.forEach(o => used.add(o.motif + '/' + o.hue));
+      blocks.push(got);
+    }
+    return blocks;
+  }
+  // Scene pictures: one main object + one companion object over a backdrop.
+  // One emoji per concept (no dog + dog face), so different pictures never share a "name".
+  const POOL_SRC = {
+    animal: '🦒🐘🦔🐢🐙🦀🦉🦩🐧🦜🐊🦘🐪🦥🦦🦈🐝🦋🐌🐞🦂🐍🦎🐸🐖🐄🐓🦆🦢🦚🐋🐬🐡🦑🦞🐇🦇🐺🦊🦝🐻🐨🐅🦁🐎🐗🐐🐑🦙🦛🦏🦍🐒🐀🦃🦅🐈🐕🦭🦫🦓🐼',
+    food: '🍉🍌🍍🥥🥝🍓🍒🍇🍋🍑🍐🍎🥑🌽🥕🍆🥦🍄🥨🥐🥖🧀🥚🍳🥞🥓🍔🍟🍕🌭🌮🌯🥪🍝🍜🍣🍤🍙🍩🍪🎂🍫🍭🍿🥜🍯🥛☕🧃🍷🍺🍦🥧🥟🥫🧄🧅🫐',
+    vehicle: '🚲🛴🛵🚗🚌🚒🚑🚜🚂🚁🚀🛸⛵🚡🛹🚛🛺',
+    music: '🎻🎺🎸🥁🎷🎹🪕🪗🎤🎧📯🪘🎨🎭🎬',
+    toy: '🎲🧩🎯🪁🎳🎮🧸🪀🎈🎁🪅🃏🪆🔮',
+    sport: '⚽🏀🏈⚾🎾🏐🏉🥏🏓🏸🏒🥊⛳🎣🤿🛷🥌🏹🎿🛼🏆🥇',
+    clothing: '👑🎩🧢👒🎓👓🥽👕👖🧣🧤🧥🧦👗👘🥻👙👜🎒👟👠🥾🩰🪖',
+    plant: '🌵🌴🌲🌻🌹🍁🍀🌾🪴🌰🎋🪵🪨',
+    sky: '🌈🌙⭐⚡⛄🔥💧🌊🌋🪐🌍☔🌀',
+    building: '🏰🏯🗼🗽⛪🕌🏠🏭🏥🏫⛺🎡🎢🎠⛲🌉🗿🛕🛖',
+    object: '⏰⌛📱💻⌚🔑🔒🔨🪓🔧🪚🪛📎🧲🧪🔭🔬💡🧯🧹🧺🧻🪣🧼🪥🛁🚽🪑🚪🪞🪟📦📮📚📌📏🔔🎀🪄🧭⚓💎💰🔦🧷🧶',
+    fantasy: '🤖👻👽🎃🧙🧛🧜🧚🦸🥷🐉🦖🦕🦄🧞'
+  };
+  const POOL = Object.entries(POOL_SRC).flatMap(([cat, str]) => Array.from(str).map(e => ({ e, cat })));
+  // Same-kind objects share a family; a problem uses at most one member of each family.
+  const FAMILIES = ['⚽🏀🏈⚾🎾🏐🏉🥏', '🎩🧢👒👑🎓🪖', '👟👠🥾🩰', '🚗🚌🚒🚑🚛🛺🚜', '🚲🛴🛵🛹', '🚀🛸', '🪐🌍🌙⭐', '🦖🦕🐉', '🐅🦁🐈', '🐕🐺🦊', '🦆🦢', '🐓🦃',
+    '🐖🐗', '🐐🐑🦙', '🐎🦄', '🦛🦏', '🦍🐒', '🐀🦫', '🦀🦞', '🐙🦑', '🐋🐬🦈🦭', '🐊🦎', '🍔🥪🌮🌯🌭', '🎂🥧🍩🍪', '🍦🍭🍫', '🥛☕🧃🍷🍺',
+    '🍋🍐🍎🍑', '🍓🍒', '🥖🥐🥨', '🥟🍙🍣', '🍜🍝', '🧄🧅', '🌻🌹', '🌲🌴🌵', '🏰🏯', '⛪🕌🛕', '🏠🏭🏥🏫🛖', '🎡🎢🎠', '🗼🗽',
+    '🎻🎸🪕', '🎺🎷📯', '🥁🪘', '🎹🪗', '🧙🧛🧞', '🧜🧚', '👻👽🤖', '🔨🪓🔧🪚🪛', '🔭🔬', '⏰⌚⌛', '📱💻', '🔑🔒', '🧹🧺',
+    '🛁🚽🪣', '🚪🪟🪞', '📦🎁', '💎💰', '📚📏📌📎🧷', '🧤🧦🧣', '👕👖🥻👗👘', '👜🎒', '🎈🪅', '🎯🏹', '🃏🎲🧩', '🥇🏆', '🔥⚡🌋', '💧🌊☔'];
+  const fam = {}; FAMILIES.forEach((f, i) => Array.from(f).forEach(e => fam[e] = 'f' + i));
+  const famOf = e => fam[e] || e;
+  const LAYOUTS = ['hero', 'pair', 'tiny', 'trio', 'closeup', 'stack', 'pattern', 'apart'], PAIRED = new Set(['pair', 'stack', 'apart']);
+  const STYLES = ['plain', 'sticker', 'pixel', 'duotone', 'spotlight', 'polaroid', 'colorpop'];
+  const clash = (l, st) => (STYLES[st] === 'pixel' && (LAYOUTS[l] === 'tiny' || LAYOUTS[l] === 'pattern')) || (STYLES[st] === 'polaroid' && LAYOUTS[l] === 'tiny');
+  // Rules: within a problem no object family repeats and no (layout, style, backdrop) combination repeats.
+  // Within a block the 10 main objects come from 10 categories, the 10 backdrops differ, and no style or layout
+  // appears more than twice. Across problems the least recently seen objects are chosen first (lru).
+  function allocateScenes(nBlocks, r, pool, lru, nBacks = 18) {
+    const used = new Set(), combos = new Set(), byCat = {};
+    pool.forEach(p => (byCat[p.cat] ||= []).push(p.e));
+    const usedE = new Set(); // exact objects already in this problem
+    const left = c => byCat[c].filter(e => !used.has(famOf(e)) && !usedE.has(e)); // unused kind and unused object
+    const fresh = c => left(c).filter(e => lru[e] == null).length; // never seen before
+    const rank = except => shuffle(Object.keys(byCat).filter(c => c !== except && left(c).length), r).sort((x, y) => fresh(y) - fresh(x) || left(y).length - left(x).length);
+    const take = c => {
+      let cand = left(c);
+      if (!cand.length) cand = byCat[c].filter(e => !usedE.has(e)); // a repeated kind before a repeated object
+      if (!cand.length) cand = byCat[c].slice();
+      const e = shuffle(cand, r).sort((x, y) => (lru[x] ?? -1) - (lru[y] ?? -1))[0]; used.add(famOf(e)); usedE.add(e); return e;
+    };
+    const ten = n => { const a = shuffle([...Array(n).keys()], r); while (a.length < 10) a.push(...shuffle([...Array(n).keys()], r)); return a.slice(0, 10); };
+    const blocks = [];
+    for (let b = 0; b < nBlocks; b++) {
+      let backs, styles, layouts;
+      for (let t = 0; t < 400; t++) {
+        backs = ten(nBacks); styles = ten(STYLES.length); layouts = ten(LAYOUTS.length);
+        if (backs.every((bk, k) => !combos.has(layouts[k] + '/' + styles[k] + '/' + bk) && !clash(layouts[k], styles[k]))) break;
+      }
+      const mains = new Set(), out = [];
+      for (let k = 0; k < 10; k++) {
+        if (!rank().length) { used.clear(); if (!rank().length) usedE.clear(); } // kinds run out first, then objects
+        const mcs = rank().filter(c => !mains.has(c)), mc = (mcs.length ? mcs : rank())[0]; mains.add(mc);
+        const main = take(mc); let comp = null;
+        if (PAIRED.has(LAYOUTS[layouts[k]])) { const ccs = rank(mc).slice(0, 4); comp = take(ccs.length ? ccs[(r() * ccs.length) | 0] : mc); }
+        combos.add(layouts[k] + '/' + styles[k] + '/' + backs[k]);
+        out.push({ main, comp, back: backs[k], style: STYLES[styles[k]], layout: LAYOUTS[layouts[k]], seed: (r() * 4294967296) >>> 0, cat: mc });
+      }
+      blocks.push(out);
+    }
+    return blocks;
+  }
+  // Real photos: no family twice in a problem (unless the set runs out), least recently seen first across problems.
+  function allocatePhotos(nBlocks, r, items, lru) {
+    const usedFam = new Set(), usedId = new Set(), blocks = [];
+    for (let b = 0; b < nBlocks; b++) {
+      const out = [];
+      for (let k = 0; k < 10; k++) {
+        let cand = items.filter(x => !usedFam.has(x.fam) && !usedId.has(x.id));
+        if (!cand.length) { usedFam.clear(); cand = items.filter(x => !usedId.has(x.id)); }
+        if (!cand.length) { usedId.clear(); cand = items.filter(x => !out.includes(x.id)); }
+        const pick = shuffle(cand, r).sort((x, y) => (lru[x.id] ?? -1) - (lru[y.id] ?? -1))[0];
+        usedFam.add(pick.fam); usedId.add(pick.id); out.push(pick.id);
+      }
+      blocks.push(out);
+    }
+    return blocks;
+  }
+  return { compile, place, rng, shuffle, allocate, POOL, allocateScenes, famOf, LAYOUTS, STYLES, PAIRED, allocatePhotos };
+})();
+// LIB-END
+
+const TAU = Math.PI * 2;
+const circ = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+const poly = (g, p) => { g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); g.fill(); };
+const MOTIFS = [
+  (g, r, P) => { const x = 100 + r() * 120, y = 80 + r() * 80; for (let k = 7; k > 0; k--) { g.fillStyle = k % 2 ? P.m : P.s; circ(g, x, y, k * 17); } },
+  (g, r, P) => { const n = 9 + (r() * 8 | 0); g.fillStyle = P.m; for (let k = 0; k < n; k++) { const a = k / n * TAU, w = .13; poly(g, [160, 120, 160 + 260 * Math.cos(a - w), 120 + 260 * Math.sin(a - w), 160 + 260 * Math.cos(a + w), 120 + 260 * Math.sin(a + w)]); } g.fillStyle = P.s; circ(g, 160, 120, 34); },
+  (g, r, P) => { const f = 20 + r() * 25; for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? P.m : P.s; g.beginPath(); g.moveTo(0, 240); for (let x = 0; x <= 320; x += 8) g.lineTo(x, 30 + k * 36 + 14 * Math.sin(x / f + k * 1.3)); g.lineTo(320, 240); g.closePath(); g.fill(); } },
+  (g, r, P) => { const s = [32, 40, 48][r() * 3 | 0]; for (let y = 0; y < 240; y += s) for (let x = 0; x < 320; x += s) { if (((x + y) / s) % 2 === 0) { g.fillStyle = P.m; g.fillRect(x, y, s, s); } else if (r() < .3) { g.fillStyle = P.s; circ(g, x + s / 2, y + s / 2, s / 4); } } },
+  (g, r, P) => { g.globalAlpha = .9; for (let k = 0; k < 24; k++) { g.fillStyle = k % 3 ? P.m : P.s; circ(g, r() * 320, r() * 240, 6 + r() * 30); } g.globalAlpha = 1; },
+  (g, r, P) => { [P.s, P.m, P.d].forEach((c, k) => { g.fillStyle = c; for (let t = 0; t < 3; t++) { const px = r() * 320, py = 40 + k * 40 + r() * 40; poly(g, [px - 150, 240, px, py, px + 150, 240]); } }); },
+  (g, r, P) => { const dir = r() < .5 ? 1 : -1; for (let t = 0; t < 19; t += .22) { const rad = 5 + t * 6; g.fillStyle = (t | 0) % 2 ? P.m : P.s; circ(g, 160 + rad * Math.cos(dir * t), 120 + rad * Math.sin(dir * t), 2 + t * .55); } },
+  (g, r, P) => { g.globalAlpha = .9; [P.m, P.s, P.d].forEach(c => { const cx = 90 + r() * 140, cy = 70 + r() * 100, a0 = r() * TAU, p = []; for (let k = 0; k < 3; k++) { const a = a0 + k * 2.09 + (r() - .5) * .5, R = 80 + r() * 60; p.push(cx + R * Math.cos(a), cy + R * Math.sin(a)); } g.fillStyle = c; poly(g, p); }); g.globalAlpha = 1; },
+  (g, r, P) => { g.save(); g.translate(160, 120); g.rotate((r() < .5 ? 1 : -1) * (.4 + r() * .5)); const w = 16 + r() * 14; for (let x = -300, k = 0; x < 300; x += w, k++) { g.fillStyle = k % 2 ? P.m : P.s; g.fillRect(x, -300, w, 600); } g.restore(); },
+  (g, r, P) => { const x = 110 + r() * 100, y = 90 + r() * 60; g.fillStyle = P.m; circ(g, x, y, 70); g.fillStyle = P.bg; circ(g, x + 34, y - 18, 62); g.fillStyle = P.s; for (let k = 0; k < 14; k++) circ(g, r() * 320, r() * 240, 2 + r() * 4); },
+  (g, r, P) => { const n = 5 + (r() * 5 | 0); g.fillStyle = P.m; for (let k = 0; k < n; k++) { g.save(); g.translate(160, 120); g.rotate(k / n * TAU); g.beginPath(); g.ellipse(0, -55, 26, 55, 0, 0, TAU); g.fill(); g.restore(); } g.fillStyle = P.s; circ(g, 160, 120, 28); },
+  (g, r, P) => { let x = 0; while (x < 320) { const w = 26 + r() * 40, h = 60 + r() * 150; g.fillStyle = r() < .5 ? P.m : P.d; g.fillRect(x, 240 - h, w - 3, h); g.fillStyle = P.s; for (let yy = 250 - h; yy < 230; yy += 16) for (let xx = x + 6; xx < x + w - 10; xx += 10) if (r() < .6) g.fillRect(xx, yy, 4, 6); x += w; } },
+  (g, r, P) => { g.lineWidth = 14; const a = 18 + r() * 16; for (let k = 0; k < 6; k++) { g.strokeStyle = k % 2 ? P.m : P.s; g.beginPath(); for (let x = -20, u = 0; x <= 340; x += a, u++) g.lineTo(x, 20 + k * 40 + (u % 2 ? a : 0)); g.stroke(); } },
+  (g, r, P) => { const s = 36 + (r() * 3 | 0) * 8; for (let y = 0, row = 0; y <= 240 + s; y += s, row++) for (let x = (row % 2) * s / 2; x <= 320 + s; x += s) { g.fillStyle = r() < .75 ? P.m : P.s; poly(g, [x, y - s * .42, x + s * .42, y, x, y + s * .42, x - s * .42, y]); } },
+  (g, r, P) => { const blob = (cx, cy, R, c) => { const n = 8, p = []; for (let k = 0; k < n; k++) { const a = k / n * TAU, rr = R * (.65 + r() * .5); p.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); } g.fillStyle = c; g.beginPath(); for (let k = 0; k <= n; k++) { const q = p[k % n], s = p[(k + 1) % n], mx = (q[0] + s[0]) / 2, my = (q[1] + s[1]) / 2; k ? g.quadraticCurveTo(q[0], q[1], mx, my) : g.moveTo(mx, my); } g.fill(); }; blob(160, 120, 105, P.m); blob(150 + r() * 20, 115 + r() * 10, 48, P.s); },
+  (g, r, P) => { const s = 24, h = s * Math.sqrt(3); for (let row = 0; row < 8; row++) for (let col = 0; col < 15; col++) { const x = col * s * 1.5, y = row * h + (col % 2 ? h / 2 : 0), v = r(); if (v < .5) continue; g.fillStyle = v < .85 ? P.m : P.s; const p = []; for (let k = 0; k < 6; k++) p.push(x + s * .92 * Math.cos(k * TAU / 6), y + s * .92 * Math.sin(k * TAU / 6)); poly(g, p); } },
+  (g, r, P) => { const x = 60 + r() * 200; for (let k = 9; k > 0; k--) { g.fillStyle = k % 2 ? P.m : P.s; g.beginPath(); g.arc(x, 240, k * 24, Math.PI, 0); g.fill(); } },
+  (g, r, P) => { const s = 40, t = 10; for (let y = s / 2; y < 240; y += s) for (let x = s / 2; x < 320; x += s) { g.fillStyle = r() < .8 ? P.m : P.s; g.fillRect(x - s * .32, y - t / 2, s * .64, t); g.fillRect(x - t / 2, y - s * .32, t, s * .64); } },
+  (g, r, P) => { g.lineWidth = 4; const f = .02 + r() * .03, amp = 10 + r() * 25; for (let k = 0; k < 14; k++) { g.strokeStyle = k % 3 ? P.m : P.s; g.beginPath(); for (let x = 0; x <= 320; x += 6) g.lineTo(x, 10 + k * 17 + amp * Math.sin(x * f + k * .5)); g.stroke(); } },
+  (g, r, P) => { const dx = (r() - .5) * 50; g.fillStyle = P.s; g.beginPath(); g.ellipse(160, 120, 130, 70, 0, 0, TAU); g.fill(); g.fillStyle = P.m; circ(g, 160 + dx, 120, 54); g.fillStyle = P.d; circ(g, 160 + dx, 120, 22); }
+];
+const hue = h => ((h % 360) + 360) % 360;
+function drawPicture(spec) {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 240;
+  const g = c.getContext('2d'), r = LM.rng(spec.seed), H = spec.hue * 30 + (r() - .5) * 14, dark = r() < .45;
+  const P = { bg: `hsl(${hue(H + 150 + r() * 60)},${dark ? 35 : 45}%,${dark ? 14 : 92}%)`, m: `hsl(${hue(H)},78%,${dark ? 58 : 48}%)`, s: `hsl(${hue(H + 35 + r() * 30)},75%,${dark ? 76 : 70}%)`, d: `hsl(${hue(H - 10)},70%,${dark ? 40 : 30}%)` };
+  g.fillStyle = P.bg; g.fillRect(0, 0, 320, 240);
+  MOTIFS[spec.motif](g, r, P);
+  return c.toDataURL('image/jpeg', .88);
+}
+
+// ---- Scene pictures from emoji
+const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
+const sky = (g, top, bot, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, top); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(0, 0, 320, h); };
+const fillPath = (g, f) => { g.beginPath(); f(); g.fill(); };
+const BACKS = [
+  (g, r) => { sky(g, '#6fb7ff', '#d3ecff', 175); g.fillStyle = '#fff3a6'; circ(g, 30 + r() * 260, 38, 20); g.fillStyle = `hsl(${95 + r() * 40},55%,45%)`; fillPath(g, () => { g.moveTo(0, 240); g.lineTo(0, 168); g.quadraticCurveTo(160, 140 + r() * 30, 320, 172); g.lineTo(320, 240); }); },
+  (g, r) => { sky(g, `hsl(${280 + r() * 40},55%,32%)`, `hsl(${18 + r() * 22},92%,62%)`, 240); g.fillStyle = '#ffd47e'; circ(g, 50 + r() * 220, 178, 30); const ph = r() * 6; g.fillStyle = `hsl(${260 + r() * 40},35%,17%)`; fillPath(g, () => { g.moveTo(0, 240); for (let x = 0; x <= 320; x += 16) g.lineTo(x, 186 + 16 * Math.sin(x / 45 + ph)); g.lineTo(320, 240); }); },
+  (g, r) => { sky(g, '#0a0f2e', '#28336e', 240); g.fillStyle = '#fff'; for (let k = 0; k < 45; k++) { g.globalAlpha = .35 + r() * .65; circ(g, r() * 320, r() * 185, .6 + r() * 1.5); } g.globalAlpha = 1; g.fillStyle = '#151b3d'; g.fillRect(0, 198, 320, 42); },
+  (g, r) => { sky(g, '#8fd3ff', '#e8f8ff', 120); g.fillStyle = `hsl(${188 + r() * 22},70%,44%)`; g.fillRect(0, 118, 320, 64); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; for (let k = 0; k < 5; k++) { g.beginPath(); for (let x = 0; x <= 320; x += 10) g.lineTo(x, 128 + k * 10 + 2 * Math.sin(x / 12 + k)); g.stroke(); } g.fillStyle = '#f0d49b'; fillPath(g, () => { g.moveTo(0, 240); g.lineTo(0, 186); g.quadraticCurveTo(160, 170, 320, 184); g.lineTo(320, 240); }); },
+  (g, r, h) => { g.fillStyle = `hsl(${h},42%,78%)`; g.fillRect(0, 0, 320, 176); g.fillStyle = '#8a5a33'; g.fillRect(0, 176, 320, 64); g.strokeStyle = 'rgba(0,0,0,.2)'; g.lineWidth = 2; for (let x = 20; x < 320; x += 40) { g.beginPath(); g.moveTo(x, 176); g.lineTo(x, 240); g.stroke(); } const wx = r() < .5 ? 20 : 220; g.fillStyle = '#bfe6ff'; g.fillRect(wx, 28, 80, 70); g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(wx, 28, 80, 70); g.beginPath(); g.moveTo(wx + 40, 28); g.lineTo(wx + 40, 98); g.stroke(); },
+  (g, r) => { sky(g, '#1fa3c9', '#06325a', 240); g.fillStyle = 'rgba(255,255,255,.08)'; for (let k = 0; k < 4; k++) { const x = r() * 320; poly(g, [x, 0, x + 30, 0, x + 90, 240, x + 40, 240]); } g.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 0; k < 14; k++) circ(g, r() * 320, r() * 240, 2 + r() * 5); g.fillStyle = '#d9c28a'; g.fillRect(0, 216, 320, 24); },
+  (g, r) => { sky(g, '#ffcd86', '#fff1d4', 160); g.fillStyle = '#e8b25a'; fillPath(g, () => { g.moveTo(0, 240); g.lineTo(0, 172); g.quadraticCurveTo(110, 132, 200, 176); g.quadraticCurveTo(262, 196, 320, 160); g.lineTo(320, 240); }); g.fillStyle = '#d39a43'; fillPath(g, () => { g.moveTo(0, 240); g.lineTo(0, 212); g.quadraticCurveTo(170, 182, 320, 216); g.lineTo(320, 240); }); },
+  (g, r) => { sky(g, '#a6c4e6', '#edf3fb', 180); g.fillStyle = '#fff'; fillPath(g, () => { g.moveTo(0, 240); g.lineTo(0, 176); g.quadraticCurveTo(160, 156, 320, 180); g.lineTo(320, 240); }); for (let k = 0; k < 45; k++) circ(g, r() * 320, r() * 170, 1 + r() * 2.2); },
+  (g, r, h) => { g.fillStyle = `hsl(${h},35%,84%)`; g.fillRect(0, 0, 320, 160); const a = `hsl(${h + 180},40%,30%)`; for (let y = 160, k = 0; y < 240; y += 20, k++) for (let x = 0, m = 0; x < 320; x += 32, m++) { g.fillStyle = (k + m) % 2 ? a : '#f4f4f4'; g.fillRect(x, y, 32, 20); } },
+  (g, r, h) => { for (let x = 0, k = 0; x < 320; x += 32, k++) { g.fillStyle = k % 2 ? '#fff4e6' : `hsl(${h},75%,52%)`; g.fillRect(x, 0, 32, 240); } g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 204, 320, 36); },
+  (g, r, h) => { g.fillStyle = `hsl(${h},58%,60%)`; g.fillRect(0, 0, 320, 240); g.fillStyle = `hsl(${h + 30},70%,82%)`; for (let y = 0, k = 0; y < 260; y += 36, k++) for (let x = (k % 2) * 18; x < 340; x += 36) circ(g, x, y, 8); },
+  (g, r) => { g.fillStyle = '#d8d0c4'; g.fillRect(0, 0, 320, 240); for (let y = 0, k = 0; y < 240; y += 20, k++) for (let x = (k % 2) * -20; x < 320; x += 40) { g.fillStyle = `hsl(${8 + r() * 14},${45 + r() * 15}%,${38 + r() * 10}%)`; g.fillRect(x + 2, y + 2, 36, 16); } },
+  (g, r, h) => { g.fillStyle = `hsl(${h},${40 + r() * 40}%,${55 + r() * 25}%)`; g.fillRect(0, 0, 320, 240); },
+  (g, r, h) => { const gr = g.createRadialGradient(160, 120, 10, 160, 120, 230); gr.addColorStop(0, `hsl(${h},85%,78%)`); gr.addColorStop(1, `hsl(${h + 50},60%,30%)`); g.fillStyle = gr; g.fillRect(0, 0, 320, 240); },
+  (g, r) => { const hh = 20 + r() * 18, l = 32 + r() * 22; g.fillStyle = `hsl(${hh},45%,${l}%)`; g.fillRect(0, 0, 320, 240); g.strokeStyle = `hsla(${hh},40%,${l - 14}%,.6)`; g.lineWidth = 1.5; for (let y = 6; y < 240; y += 7 + r() * 6) { g.beginPath(); for (let x = 0; x <= 320; x += 20) g.lineTo(x, y + 2 * Math.sin(x / 40 + y)); g.stroke(); } },
+  (g, r) => { sky(g, '#cfe8f2', '#f3fbff', 240); for (let k = 0; k < 3; k++) { g.fillStyle = `hsl(${130 + r() * 30},${35 + k * 10}%,${42 - k * 10}%)`; for (let x = -20; x < 340; x += 26 + r() * 18) { const h2 = 60 + r() * 50 + k * 15; poly(g, [x - 22, 240, x, 240 - h2 - (2 - k) * 25, x + 22, 240]); } } },
+  (g, r) => { sky(g, `hsl(${220 + r() * 40},50%,22%)`, `hsl(${10 + r() * 30},70%,55%)`, 240); for (let x = 0; x < 320;) { const w = 24 + r() * 34, h2 = 50 + r() * 130; g.fillStyle = '#1b1d2b'; g.fillRect(x, 240 - h2, w - 2, h2); g.fillStyle = '#ffd86b'; for (let y = 250 - h2; y < 232; y += 12) for (let xx = x + 5; xx < x + w - 8; xx += 8) if (r() < .35) g.fillRect(xx, y, 3, 5); x += w; } },
+  (g, r) => { sky(g, '#5aa9ef', '#bfe0ff', 240); g.fillStyle = '#fff'; for (let k = 0; k < 4; k++) { const x = r() * 300, y = 20 + r() * 170, s = 14 + r() * 14; for (let j = 0; j < 5; j++) circ(g, x + j * s * .8, y + (j % 2 ? -s * .4 : 0), s); } }
+];
+const scratch = document.createElement('canvas'), sg = scratch.getContext('2d');
+function glyph(e, size, color) { // one emoji (or its solid silhouette) on a scratch canvas
+  const d = Math.ceil(size * 1.35); scratch.width = scratch.height = d;
+  sg.font = `${size | 0}px ${EMOJI_FONT}`; sg.textAlign = 'center'; sg.textBaseline = 'middle'; sg.fillStyle = '#000'; sg.fillText(e, d / 2, d / 2);
+  if (color) { sg.globalCompositeOperation = 'source-in'; sg.fillStyle = color; sg.fillRect(0, 0, d, d); sg.globalCompositeOperation = 'source-over'; }
+  return scratch;
+}
+function drawItem(g, o, style) {
+  g.save(); g.translate(o.x, o.y); g.rotate(o.rot); if (o.flip) g.scale(-1, 1);
+  if (style === 'sticker') { const t = glyph(o.e, o.s, '#fff'), d = t.width, w = Math.max(3, o.s * .05); for (let k = 0; k < 12; k++) g.drawImage(t, -d / 2 + w * Math.cos(k / 12 * TAU), -d / 2 + w * Math.sin(k / 12 * TAU)); }
+  else { g.shadowColor = 'rgba(0,0,0,.32)'; g.shadowBlur = o.s / 12; g.shadowOffsetY = o.s / 25; }
+  const t = glyph(o.e, o.s); g.drawImage(t, -t.width / 2, -t.height / 2);
+  g.restore();
+}
+function layoutItems(spec, r) {
+  const R = (a, b) => a + r() * (b - a), m = spec.main, c = spec.comp, it = [];
+  const add = (e, x, y, s, rot = (r() - .5) * .5) => it.push({ e, x, y, s, rot, flip: r() < .5 });
+  switch (spec.layout) {
+    case 'hero': add(m, R(90, 230), R(95, 150), R(120, 165)); break;
+    case 'pair': { const s = R(100, 135), x = R(110, 210), y = R(100, 140), cs = R(55, 85), a = r() * TAU, d = (s + cs) * .5; add(m, x, y, s); add(c, x + d * Math.cos(a), y + d * Math.sin(a), cs); break; }
+    case 'tiny': { const q = r() * 4 | 0; add(m, q % 2 ? R(225, 275) : R(45, 95), q > 1 ? R(165, 195) : R(48, 85), R(58, 76)); break; }
+    case 'trio': { const s = R(76, 96), a = (r() - .5) * .9, cy = R(105, 135); [-1, 0, 1].forEach((k, i) => add(m, 160 + k * s * 1.05 * Math.cos(a), cy + k * s * 1.05 * Math.sin(a), s * [.8, 1, .62][i])); break; }
+    case 'closeup': add(m, R(130, 190), R(105, 150), R(190, 235), (r() - .5) * .6); break;
+    case 'stack': { const s = R(110, 140), x = R(110, 210), y = R(145, 170); add(m, x, y, s); add(c, x + R(-18, 18), y - s * .64, R(50, 68)); break; }
+    case 'pattern': { const s = R(40, 52), sp = s * R(1.45, 1.75), rot0 = (r() - .5) * .7; for (let y = R(0, sp / 2), row = 0; y < 240 + s / 2; y += sp, row++) for (let x = (row % 2 ? sp / 2 : 0) + R(-6, 6); x < 320 + s / 2; x += sp) add(m, x, y, s, rot0 + (r() - .5) * .3); break; }
+    case 'apart': { const lft = r() < .5; add(m, lft ? R(70, 110) : R(210, 250), R(80, 160), R(90, 120)); add(c, lft ? R(225, 270) : R(50, 95), R(70, 170), R(68, 92)); break; }
+  }
+  if (spec.layout !== 'closeup' && spec.layout !== 'pattern') it.forEach(o => { o.x = Math.min(320 - o.s * .4, Math.max(o.s * .4, o.x)); o.y = Math.min(240 - o.s * .4, Math.max(o.s * .4, o.y)); });
+  return it;
+}
+const rgb = (h, s, l) => { h = hue(h); s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return [255 * f(0), 255 * f(8), 255 * f(4)]; };
+function pixels(g, f) { const im = g.getImageData(0, 0, 320, 240), d = im.data; for (let i = 0; i < d.length; i += 4) f(d, i, (.3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]) / 255); g.putImageData(im, 0, 0); }
+function drawScene(spec) {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 240;
+  const g = c.getContext('2d', { willReadFrequently: true }), r = LM.rng(spec.seed), st = spec.style;
+  BACKS[spec.back](g, r, r() * 360);
+  if (st === 'colorpop') pixels(g, (d, i, l) => { d[i] = d[i + 1] = d[i + 2] = 40 + l * 200; });
+  if (st === 'duotone') { const h = r() * 360, A = rgb(h, 70, 22), B = rgb(h + 40 + r() * 60, 85, 88); pixels(g, (d, i, l) => { for (let k = 0; k < 3; k++) d[i + k] = A[k] + (B[k] - A[k]) * l; }); }
+  const items = layoutItems(spec, r);
+  items.forEach(o => drawItem(g, o, st));
+  if (st === 'spotlight') { const o = items[0], gr = g.createRadialGradient(o.x, o.y, o.s * .6 + 20, o.x, o.y, o.s * 1.6 + 110); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.62)'); g.fillStyle = gr; g.fillRect(0, 0, 320, 240); }
+  if (st === 'pixel') { const sm = document.createElement('canvas'); sm.width = 64; sm.height = 48; sm.getContext('2d').drawImage(c, 0, 0, 64, 48); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 320, 240); g.drawImage(sm, 0, 0, 320, 240); }
+  if (st === 'polaroid') {
+    const out = document.createElement('canvas'); out.width = 320; out.height = 240; const o = out.getContext('2d');
+    o.fillStyle = `hsl(${r() * 360},${25 + r() * 30}%,${30 + r() * 30}%)`; o.fillRect(0, 0, 320, 240);
+    o.translate(160 + (r() - .5) * 30, 120); o.rotate((r() - .5) * .3); o.shadowColor = 'rgba(0,0,0,.4)'; o.shadowBlur = 14; o.shadowOffsetY = 6;
+    o.fillStyle = '#fbfaf6'; o.fillRect(-118, -104, 236, 208); o.shadowColor = 'transparent'; o.drawImage(c, -106, -94, 212, 159);
+    return out.toDataURL('image/jpeg', .9);
+  }
+  return c.toDataURL('image/jpeg', .9);
+}
+let POOL_OK = null;
+function emojiPool() { // keep only emoji this device draws in color (missing ones show as plain boxes)
+  if (POOL_OK) return POOL_OK;
+  const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d', { willReadFrequently: true });
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `20px ${EMOJI_FONT}`;
+  return POOL_OK = LM.POOL.filter(p => { g.clearRect(0, 0, 24, 24); g.fillText(p.e, 12, 13); const d = g.getImageData(0, 0, 24, 24).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 100 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 40) n++; return n > 3; });
+}
+
+// ---- Real photos bundled with the page: one photo per ImageNet category, [file number, same-kind family]
+const REAL = []; // the public build bundles no photos;
+const realUrl = id => `photos/${String(id).padStart(3, '0')}.jpg`;
+function realPlan(n) {
+  const lru = store.get('pmm.plru', {});
+  const blocks = LM.allocatePhotos(n, LM.rng((Math.random() * 4294967296) >>> 0), REAL.map(([id, fam]) => ({ id, fam })), lru);
+  realRepeats = blocks.flat().filter(id => lru[id] != null).length;
+  return blocks;
+}
+
+// Seen-photo bookkeeping happens on display, so photos allocated but never shown (a restarted problem) stay fresh.
+let realRepeats = 0; const webTitle = {};
+function markShown(box) {
+  const srcs = [...box.querySelectorAll('.act img')].map(i => i.getAttribute('src'));
+  const real = srcs.map(u => (/^photos\/(\d+)\.jpg$/.exec(u) || [])[1]).filter(Boolean).map(Number);
+  if (real.length) { const lru = store.get('pmm.plru', {}); let k = store.get('pmm.plruN', 0); real.forEach(id => lru[id] = ++k); store.set('pmm.plru', lru); store.set('pmm.plruN', k); }
+  const web = srcs.map(u => webTitle[u]).filter(Boolean);
+  if (web.length) { const seen = store.get('pmm.webSeen', []), have = new Set(seen); web.forEach(t => { if (!have.has(t)) seen.push(webStem(t), t); }); store.set('pmm.webSeen', seen.slice(-8000)); }
+}
+// "Bee on flower 2 (cropped).jpg" and "Bee on flower 1.jpg" are the same subject: compare by stem
+const webStem = t => {
+  const base = t.replace(/^File:/, '').replace(/\.[a-z]+$/i, '').replace(/\((cropped|edit|edited|retouched|restored|crop)[^)]*\)/gi, '').trim().toLowerCase();
+  const series = base.replace(/[\s_-]*\(?(?<!\d)\d{1,2}\)?$/, '').trim(); // "bee on flower 2" -> "bee on flower"; "img 4521" stays whole
+  return '~' + (series.length >= 6 && /[a-z]{3}/.test(series) ? series : base);
+};
+
+// ---- Live web photos: random Wikimedia Commons featured pictures (needs the page opened locally; claude.ai blocks outside images)
+const COMMONS = 'https://commons.wikimedia.org/w/api.php';
+async function commonsBatch(attempt) {
+  const q = { action: 'query', format: 'json', origin: '*', generator: 'search', gsrnamespace: '6', gsrlimit: '50',
+    gsrsearch: 'incategory:Featured_pictures_on_Wikimedia_Commons filetype:bitmap', prop: 'imageinfo', iiprop: 'url|size|mime', iiurlwidth: '500' };
+  q.gsroffset = String(Math.random() * 9000 | 0); if (attempt % 2 === 0) q.gsrsort = 'random'; // random slice either way
+  const res = await fetch(COMMONS + '?' + new URLSearchParams(q));
+  if (!res.ok) throw new Error('http ' + res.status);
+  const j = await res.json();
+  return Object.values((j.query && j.query.pages) || {}).map(p => ({ title: p.title, ii: (p.imageinfo || [])[0] })).filter(x => x.ii && x.ii.thumburl);
+}
+async function webPool(need, progress) { // metadata for `need` never-seen featured pictures, three requests at a time
+  const seen = new Set(store.get('pmm.webSeen', [])), pool = [], stems = new Set(), maxAttempts = Math.ceil(need / 25) + 6;
+  for (let attempt = 0; pool.length < need && attempt < maxAttempts; attempt += 3) {
+    const results = await Promise.all([0, 1, 2].map(k => commonsBatch(attempt + k).catch(() => null)));
+    if (results.every(r => r === null) && !pool.length) throw new Error('offline');
+    for (const batch of results) if (batch) for (const { title, ii } of batch) {
+      const ar = ii.width / ii.height, stem = webStem(title);
+      if (stems.has(stem) || seen.has(title) || seen.has(stem) || ar < 1 || ar > 2.2 || !/jpeg|png/.test(ii.mime || '')) continue;
+      stems.add(stem); pool.push({ title, url: ii.thumburl });
+    }
+    progress(Math.min(pool.length, need), need);
+  }
+  if (pool.length < need) throw new Error('too few');
+  return pool;
+}
+let webSlots = 0; const webWaiters = []; // at most 6 downloads from Wikimedia at once
+async function webLoad(url) {
+  if (webSlots >= 6) await new Promise(r => webWaiters.push(r));
+  webSlots++; try { return await loadImg(url, 12000); } finally { webSlots--; const w = webWaiters.shift(); if (w) w(); }
+}
+
+// ---- Photo source (Lorem Picsum). Blocked where the host forbids outside images.
+const mem = {}; // fallback when the browser refuses storage: results last for this visit only
+const store = { get(k, d) { try { const v = localStorage.getItem(k); if (v != null) return JSON.parse(v); } catch (e) {} return k in mem ? mem[k] : d; }, set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let picsumIds = null; const keep = [];
+function loadImg(src, ms = 9000) { return new Promise(res => { const im = new Image(), t = setTimeout(() => res(null), ms); im.onload = () => { clearTimeout(t); res(im); }; im.onerror = () => { clearTimeout(t); res(null); }; im.src = src; }); }
+const photoUrl = id => `https://picsum.photos/id/${id}/480/360`;
+async function photoBlocks(n, progress) {
+  if (!(await loadImg('https://picsum.photos/id/10/40/30', 6000))) throw new Error('blocked');
+  if (!picsumIds) {
+    const ids = [];
+    try { for (let p = 1; p < 30; p++) { const res = await fetch(`https://picsum.photos/v2/list?page=${p}&limit=100`); if (!res.ok) break; const j = await res.json(); if (!j.length) break; ids.push(...j.map(o => String(o.id))); } } catch (e) {}
+    picsumIds = ids.length ? ids : Array.from({ length: 1085 }, (_, i) => String(i));
+  }
+  let seen = new Set(store.get('pmm.seen', [])), reset = false;
+  let pool = LM.shuffle(picsumIds.filter(id => !seen.has(id)), Math.random);
+  if (pool.length < n * 10 + 20) { seen = new Set(); reset = true; pool = LM.shuffle([...picsumIds], Math.random); }
+  const out = []; let done = 0;
+  while (out.length < n * 10) {
+    const want = Math.min(10, n * 10 - out.length), batch = pool.splice(0, want);
+    if (!batch.length) throw new Error('pool');
+    const ims = await Promise.all(batch.map(id => loadImg(photoUrl(id))));
+    ims.forEach((im, k) => { seen.add(batch[k]); if (im) { keep.push(im); out.push(photoUrl(batch[k])); progress(++done, n * 10); } });
+  }
+  store.set('pmm.seen', [...seen]);
+  const blocks = []; for (let b = 0; b < n; b++) blocks.push(out.slice(b * 10, b * 10 + 10));
+  return { blocks, reset, left: pool.length };
+}
+
+// ---- App state
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = null;
+const prefs = Object.assign({ src: 'scene', labels: true, mode: 'mult', dn: 6, dfill: false }, store.get('pmm.prefs', {}));
+if (prefs.v !== 2) { prefs.src = 'real'; prefs.v = 2; } // real photos are the new default
+if (prefs.src === 'photo') prefs.src = 'web';
+if (!['real', 'scene', 'pattern', 'web'].includes(prefs.src)) prefs.src = 'real';
+if (!REAL.length && prefs.src === 'real') prefs.src = 'web'; // build without bundled photos
+// The downloaded copy (opened from disk) defaults to fresh web photos until a source is picked by hand.
+if (location.protocol === 'file:' && !prefs.srcChosen) prefs.src = 'web';
+$('#src').addEventListener('change', () => { prefs.srcChosen = true; savePrefs(); });
+// Theme: dark by default; Light and System (follow the device) on request.
+const THEMES = ['dark', 'light', 'system'], THEME_LABEL = { dark: 'Dark', light: 'Light', system: 'System' };
+function applyTheme() {
+  const t = THEMES.includes(prefs.theme) ? prefs.theme : 'dark';
+  if (t === 'system') document.documentElement.removeAttribute('data-app-theme'); else document.documentElement.setAttribute('data-app-theme', t);
+  $('#theme').textContent = 'Theme: ' + THEME_LABEL[t];
+}
+$('#theme').onclick = () => { prefs.theme = THEMES[(THEMES.indexOf(prefs.theme || 'dark') + 1) % THEMES.length]; store.set('pmm.prefs', prefs); applyTheme(); };
+applyTheme();
+$('#src').value = prefs.src; $('#lbl').checked = prefs.labels; $('#dn').value = prefs.dn; $('#dfill').checked = prefs.dfill;
+function savePrefs() { prefs.src = $('#src').value; prefs.labels = $('#lbl').checked; prefs.dn = +$('#dn').value; prefs.dfill = $('#dfill').checked; store.set('pmm.prefs', prefs); }
+function setMode(m) { prefs.mode = m; document.body.dataset.mode = m; $('#mMult').setAttribute('aria-pressed', m === 'mult'); $('#mDrill').setAttribute('aria-pressed', m === 'drill'); }
+setMode(prefs.mode === 'drill' ? 'drill' : 'mult');
+const start = () => prefs.mode === 'drill' ? startDrill() : startMult();
+
+// ---- Memory drill: study pictures without being told their digits, then pick each out of its row of ten.
+const dropFocus = () => { const a = document.activeElement; if (a && a.closest && a.closest('.top')) a.blur(); }; // so Enter advances instead of re-starting
+async function startDrill() {
+  dropFocus(); savePrefs(); $('#notice').textContent = '';
+  const n = prefs.dn, digits = Array.from({ length: n }, () => Math.random() * 10 | 0), steps = [];
+  for (let b = 0; b < n; b++) { steps.push({ type: 'dstudy', b }); if (prefs.dfill) steps.push({ type: 'dfill', x: 3 + (Math.random() * 7 | 0), y: 3 + (Math.random() * 7 | 0) }); }
+  LM.shuffle([...Array(n).keys()], Math.random).forEach((b, j) => steps.push({ type: 'drecall', b, j }));
+  S = { drill: true, n, digits, steps, i: 0, picks: {}, fills: [], imgs: [], pick: null, ready: false, credit: '', saved: false };
+  $('#coach').innerHTML = '<p class="status">Preparing pictures…</p>'; renderDrillSheet();
+  const mine = S; await makePictures(n); if (S !== mine) return;
+  S.ready = true; render();
+}
+const KIND = { real: 'Real photos', scene: 'Scenes', pattern: 'Patterns', photo: 'Picsum photos', web: 'Web photos' };
+function renderDrillSheet() {
+  const st = S.steps[S.i], dots = (f) => Array.from({ length: S.n }, (_, b) => f(b)).join('');
+  const studied = S.steps.slice(0, S.i).filter(x => x.type === 'dstudy').length;
+  const hist = store.get('pmm.drills', []), groups = {};
+  hist.forEach(h => { const k = KIND[h.kind] + (h.fill ? ' + math' : ''); (groups[k] ||= { d: 0, ok: 0, n: 0 }); groups[k].d++; groups[k].ok += h.ok; groups[k].n += h.n; });
+  const rows = Object.entries(groups).map(([k, g]) => `<tr><td>${esc(k)}</td><td class="n">${g.d}</td><td class="n">${Math.round(100 * g.ok / g.n)}%</td></tr>`).join('');
+  $('#dsheet').innerHTML = `<div><h2>Studied</h2><div class="dots">${dots(b => `<span class="dot${st && st.type === 'dstudy' && st.b === b ? ' now' : b < studied ? ' on' : ''}">${b + 1}</span>`)}</div></div>
+    <div><h2>Recalled</h2><div class="dots">${dots(b => { const p = S.picks[b], cur = st && st.type === 'drecall' && st.b === b && p == null; return `<span class="dot${cur ? ' now' : p == null ? '' : p === S.digits[b] ? ' ok' : ' bad'}">${p == null ? b + 1 : p === S.digits[b] ? '✓' : '✗'}</span>`; })}</div></div>
+    <div><h2>Your drills so far</h2>${rows ? `<table class="hist"><thead><tr><th>Pictures</th><th class="n">Drills</th><th class="n">Right</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="fine">Finish a drill to start a record. Chance alone gets 10% right.</p>'}</div>`;
+}
+const deckHtml = (imgs, cls) => `<div class="deck">${imgs.map((src, d) => `<button type="button" class="card${cls(d)}" data-d="${d}" aria-label="Picture ${d}"><img src="${src}" alt="">${prefs.labels ? `<span>${d}</span>` : '<span></span>'}</button>`).join('')}</div>`;
+function renderDrill() {
+  renderDrillSheet();
+  const box = $('#coach'); $('#credit').textContent = S.credit;
+  if (!S.ready) return;
+  if (S.i >= S.steps.length) return renderDrillResult();
+  const st = S.steps[S.i], studied = S.steps.slice(0, S.i + 1).filter(x => x.type === 'dstudy').length;
+  let head = '', act = '', foot = '';
+  if (st.type === 'dstudy') {
+    head = `<div class="phase"><b>Memorize</b><span>Picture ${studied} of ${S.n}</span></div><p class="instr">Look for two or three seconds and name it to yourself. You won't be told its digit, so recognizing it is the only way back.</p>`;
+    act = `<div class="study"><img src="${S.imgs[st.b][S.digits[st.b]]}" alt="Picture to memorize"></div>`;
+    foot = `<button type="button" class="btn go" data-primary id="next">Next</button><span class="hint">Or press Enter.</span>`;
+  } else if (st.type === 'dfill') {
+    head = `<div class="phase"><b>Mental math</b><span>Between pictures</span></div><p class="instr">What is <b>${st.x} × ${st.y}</b>?</p>`;
+    act = `<input class="fill" id="fill" inputmode="numeric" autocomplete="off" aria-label="Answer">`;
+    foot = `<button type="button" class="btn go" data-primary id="next">Next</button><span class="hint">Type the answer, then Enter.</span>`;
+  } else {
+    const p = S.pick, right = S.digits[st.b];
+    head = `<div class="phase"><b>Recall</b><span>Row ${st.j + 1} of ${S.n}</span></div><p class="instr">One of these is picture ${st.b + 1} that you studied. Which one?</p>`;
+    act = deckHtml(S.imgs[st.b], d => p == null ? '' : d === right ? ' target' : d === p ? ' wrong' : '');
+    foot = p == null ? '<span class="hint">Click it, or press its number.</span>'
+      : `<span class="verdict">${p === right ? `Right: it held digit <b>${right}</b>.` : `Not that one. The green one was it (digit <b>${right}</b>).`}</span><button type="button" class="btn go" data-primary id="next">Continue</button>`;
+  }
+  box.innerHTML = head + `<div class="act">${act}</div><div class="foot">${foot}</div>`; fitPictures(); markShown(box);
+  if (st.type === 'drecall' && S.pick == null) box.querySelectorAll('.card').forEach(b => b.onclick = () => { S.pick = +b.dataset.d; S.picks[st.b] = S.pick; render(); });
+  const nx = box.querySelector('#next'); if (nx) nx.onclick = () => { if (st.type === 'dfill') S.fills.push(+box.querySelector('#fill').value === st.x * st.y); S.i++; S.pick = null; render(); };
+  const f = box.querySelector('#fill'); if (f) f.focus({ preventScroll: true });
+}
+function renderDrillResult() {
+  const ok = Object.keys(S.picks).filter(b => S.picks[b] === S.digits[b]).length;
+  if (!S.saved) { S.saved = true; const h = store.get('pmm.drills', []); h.push({ t: Date.now(), n: S.n, ok, kind: S.kind, fill: S.fills.length > 0 }); store.set('pmm.drills', h.slice(-200)); renderDrillSheet(); }
+  const misses = Object.keys(S.picks).map(Number).filter(b => S.picks[b] !== S.digits[b]);
+  const fillOk = S.fills.filter(Boolean).length;
+  $('#coach').innerHTML = `<div class="phase"><b>Drill result</b><span>${esc(KIND[S.kind] || '')}${S.fills.length ? ' + mental math' : ''}</span></div>
+    <p class="score">${ok} / ${S.n}</p><p class="instr" style="margin-top:0">pictures recognized. Guessing would average ${(S.n / 10).toFixed(1)}.${S.fills.length ? ` Mental math: ${fillOk} of ${S.fills.length} right.` : ''}</p>
+    ${misses.length ? `<p class="ask">What you studied (green) and what you picked (red)</p><div class="misses">${misses.map(b => `<div class="miss"><img src="${S.imgs[b][S.digits[b]]}" alt="Studied"><img src="${S.imgs[b][S.picks[b]]}" alt="Picked"></div>`).join('')}</div>` : ''}
+    <div class="row"><button type="button" class="btn go" data-primary id="again">Another drill</button></div>`;
+  $('#again').onclick = startDrill;
+}
+$('#mMult').onclick = () => { if (prefs.mode !== 'mult') { setMode('mult'); store.set('pmm.prefs', prefs); startMult(); } };
+$('#mDrill').onclick = () => { if (prefs.mode !== 'drill') { setMode('drill'); store.set('pmm.prefs', prefs); startDrill(); } };
+
+// Each block gets a maker that produces its ten finished pictures. A block is made, and all ten images are fully
+// loaded, before any of it is shown, so load timing never hints at which picture you studied.
+function ensureBlock(b) {
+  if (!S.make || b < 0 || b >= S.make.length || S.imgs[b]) return Promise.resolve();
+  if (!S.pending[b]) { const mine = S; S.pending[b] = S.make[b]().then(srcs => { if (S === mine) S.imgs[b] = srcs; }, e => { delete S.pending[b]; throw e; }); }
+  return S.pending[b];
+}
+const prefetch = b => { for (let k = b; k < b + 3; k++) ensureBlock(k).catch(() => {}); };
+const dupCount = keys => keys.length - new Set(keys).size;
+
+async function makePictures(n) {
+  const mine = S, status = t => { if (S === mine) $('#coach').innerHTML = `<p class="status">${t}</p>`; }, notes = [];
+  S.make = []; S.pending = []; S.imgs = []; S.kind = null;
+  let src = prefs.src;
+  if (src === 'web') {
+    try {
+      const pool = await webPool(n * 10 + 20, (d, t) => status(`Finding photos… ${d} of ${t}`)); // 20 spares replace any that fail to load
+      if (S !== mine) return;
+      const queue = pool.slice();
+      for (let b = 0; b < n; b++) S.make[b] = async () => {
+        const out = [];
+        while (out.length < 10) {
+          const take = queue.splice(0, 10 - out.length); if (!take.length) throw new Error('out of photos');
+          const ims = await Promise.all(take.map(p => webLoad(p.url)));
+          ims.forEach((im, k) => { if (im && out.length < 10) { keep.push(im); out.push(take[k].url); webTitle[take[k].url] = take[k].title; } });
+        }
+        return out;
+      };
+      S.kind = 'web'; S.credit = 'Web photos: random Featured Pictures from Wikimedia Commons, freely licensed, fetched fresh each session. Photos you have already seen are skipped.';
+    } catch (e) {
+      if (S !== mine) return;
+      const instead = REAL.length ? 'the bundled photos are' : 'drawn scenes are';
+      notes.push(location.protocol === 'file:' || !REAL.length ? `Could not fetch web photos (are you online?), so ${instead} used instead.` : `Web photos only work in the downloaded copy (claude.ai blocks outside images), so ${instead} used instead.`);
+      src = 'real';
+    }
+  }
+  if (!S.kind && src === 'real' && REAL.length) {
+    if (await loadImg(realUrl(REAL[0][0]), 6000)) {
+      if (S !== mine) return;
+      const ids = realPlan(n), within = dupCount(ids.flat());
+      ids.forEach((blk, b) => S.make[b] = async () => { const urls = blk.map(realUrl), ims = await Promise.all(urls.map(u => loadImg(u))); if (ims.some(x => !x)) throw new Error('load'); keep.push(...ims); return urls; });
+      S.kind = 'real';
+      const famOfId = id => (REAL.find(x => x[0] === id) || [])[1], kinds = dupCount(ids.flat().map(famOfId));
+      if (within) notes.push(`This problem needs ${n * 10} pictures but the bundled set has only ${REAL.length}, so ${within} photos repeat within this problem. Repeats can feel familiar for the wrong reason. For problems this big, use Web photos.`);
+      else if (kinds && !realRepeats) notes.push(`With ${n * 10} photos, some kinds of thing (two different dogs, say) appear more than once in this problem, though no photo does.`);
+      else if (realRepeats) notes.push(`${realRepeats} of the ${n * 10} photos this time were shown in an earlier session: the bundled set has only ${REAL.length}. Repeats can feel familiar for the wrong reason. For fresh photos every time, use Web photos.`);
+      S.credit = 'Real photos: a hand-picked set of about 300 from the ImageNet research dataset, one per kind of thing. Photos belong to their original owners; for personal practice only. Within a problem no kind of thing repeats, and across problems the photos you saw longest ago come back first.';
+    } else { if (S !== mine) return; notes.push('The bundled photos could not load (the photos folder must sit next to this page), so drawn scenes are used instead.'); }
+  }
+  if (!S.kind && prefs.src !== 'pattern') {
+    const pool = emojiPool();
+    if (pool.length >= 120) {
+      const lru = store.get('pmm.lru', {}); let k = store.get('pmm.lruN', 0);
+      const blocks = LM.allocateScenes(n, LM.rng((Math.random() * 4294967296) >>> 0), pool, lru);
+      blocks.forEach(b => b.forEach(p => { lru[p.main] = ++k; if (p.comp) lru[p.comp] = ++k; }));
+      store.set('pmm.lru', lru); store.set('pmm.lruN', k);
+      blocks.forEach((blk, b) => S.make[b] = async () => blk.map(drawScene));
+      const objs = blocks.flat().flatMap(p => [p.main, p.comp].filter(Boolean)), within = dupCount(objs), kinds = dupCount(objs.map(LM.famOf));
+      if (within) notes.push(`This problem needs ${n * 10} scenes, which uses up all ${pool.length} drawn objects, so ${within} objects appear twice within this problem. For problems this big, use Web photos.`);
+      else if (kinds) notes.push(`With ${n * 10} scenes, some kinds of object (two different birds, say) appear more than once in this problem, though no object does.`);
+      S.kind = 'scene';
+      S.credit = 'Scenes are drawn on your device. Within a problem no object (or same-kind object) repeats, and no picture shares its layout, style and backdrop with another. Across problems, the objects you saw longest ago come back first.';
+    } else notes.push('This device does not draw color emoji, so patterns are used instead of scenes.');
+  }
+  if (!S.kind) {
+    const blocks = LM.allocate(n, LM.rng((Math.random() * 4294967296) >>> 0));
+    blocks.forEach((blk, b) => S.make[b] = async () => blk.map(drawPicture));
+    const within = dupCount(blocks.flat().map(p => p.motif + '/' + p.hue));
+    if (within) notes.push(`This problem needs ${n * 10} patterns, more than the 240 distinct ones, so ${within} look-alikes repeat within this problem.`);
+    S.kind = 'pattern'; S.credit = 'Patterns are generated on your device; each one is used once per problem.';
+  }
+  $('#notice').textContent = notes.join(' ');
+  // Have the first blocks ready before starting (all of them for a drill); the rest load just ahead of use.
+  const first = S.drill ? n : Math.min(n, 3);
+  for (let b = 0; b < first; b++) { status(`Loading pictures… block ${b + 1} of ${first}`); await ensureBlock(b); if (S !== mine) return; }
+  if (!S.drill) prefetch(first);
+}
+
+async function startMult() {
+  const ta = $('#inA').value.trim().replace(/^0+(?=\d)/, ''), tb = $('#inB').value.trim().replace(/^0+(?=\d)/, '');
+  if (!/^[1-9]\d{0,9}$/.test(ta) || !/^[1-9]\d{0,9}$/.test(tb)) { $('#notice').textContent = 'Use whole numbers from 1 to 10 digits long.'; return; }
+  $('#inA').value = ta; $('#inB').value = tb; sizeInputs();
+  const A = Number(ta), B = Number(tb);
+  dropFocus(); savePrefs();
+  const plan = LM.compile(A, B);
+  S = { plan, i: 0, imgs: [], stored: {}, recalled: {}, answer: {}, sub: null, pick: null, review: false, ready: false, credit: '' };
+  $('#notice').textContent = '';
+  renderGrid(); $('#coach').innerHTML = '<p class="status">Preparing pictures…</p>';
+  const n = plan.cellList.length;
+  if (n) await makePictures(n);
+  if (S.plan !== plan) return;
+  S.ready = true; render();
+}
+
+const stepAt = () => S.plan.steps[S.i];
+function cellLabel(c) { return `row ${c.row + 1}, ${LM.place(c.col)}`; }
+
+function gridCell(P) { // biggest square (20-40 px) that fits the worksheet into about half the work area
+  const work = $('.work'), shell = matchMedia('(min-width:640px) and (min-height:460px)').matches;
+  const cols = P.width + 1, rows = 2 + (P.M > 1 ? P.M : 0) + 1;
+  const w = (shell ? Math.max(260, work.clientWidth * .5) : work.clientWidth) - 40;
+  const h = shell ? work.clientHeight - 150 : Infinity;
+  return Math.floor(Math.max(20, Math.min(40, w / cols, h / (rows * 1.15))));
+}
+function renderGrid() {
+  const cpx = gridCell(S.plan); $('.sheet').style.setProperty('--c', cpx + 'px');
+  const P = S.plan, W = P.width, st = S.ready && !S.review ? stepAt() : null, col = c => W + 1 - c;
+  const h = [], put = (r, c, cls, html, extra = '') => h.push(`<div class="cell ${cls}" style="grid-row:${r};grid-column:${c}" ${extra}>${html}</div>`);
+  const isOp = (which, idx) => st && (st.type === 'store' || st.type === 'write') && (which === 'a' ? st.i === idx : st.j === idx);
+  P.a.forEach((d, i) => put(1, col(i), isOp('a', i) ? 'op' : '', d));
+  put(2, 1, '', '×'); P.b.forEach((d, j) => put(2, col(j), isOp('b', j) ? 'op' : '', d));
+  h.push(`<div class="rule" style="grid-row:2;grid-column:1/${W + 2}"></div>`);
+  let r = 3;
+  if (P.M > 1) {
+    for (let j = 0; j < P.M; j++, r++) for (let c = j; c <= j + P.N; c++) {
+      const k = j + ':' + c, cell = P.cells[k];
+      const now = st && st.cell === k ? ' now' : '';
+      if (!cell) { put(r, col(c), 'slot direct', '↓', 'title="Written straight into the answer"'); continue; }
+      const state = S.recalled[k] != null ? 'spent' : S.stored[k] != null ? 'stored' : '';
+      put(r, col(c), `slot ${state}${now}`, state ? (cpx >= 34 ? `#${cell.block + 1}${state === 'spent' ? '✓' : ''}` : String(cell.block + 1)) : (now ? '?' : ''), `title="Picture block #${cell.block + 1}"`);
+    }
+    h.push(`<div class="rule" style="grid-row:${r - 1};grid-column:1/${W + 2}"></div>`);
+  }
+  const target = st && ['write', 'carryWrite', 'sum'].includes(st.type) ? st.col : -1;
+  for (let c = 0; c < W; c++) h.push(`<div class="cell" style="grid-row:${r};grid-column:${col(c)}"><input class="ans${c === target ? ' now' : ''}" data-c="${c}" inputmode="numeric" maxlength="1" aria-label="Answer ${LM.place(c)} digit" value="${esc(S.answer[c] ?? '')}"></div>`);
+  $('#grid').innerHTML = h.join('');
+  if (target >= 0) { const el = document.querySelector(`.ans[data-c="${target}"]`); el && el.focus({ preventScroll: true }); }
+}
+
+function instruction(st) {
+  const P = S.plan, carry = st.carryIn ? ' and add your carry' : '';
+  switch (st.type) {
+    case 'write': return `Multiply <b>${st.x} × ${st.y}</b>${carry}. Write the ones digit in the highlighted answer box; keep the tens as your carry.`;
+    case 'store': return `Multiply <b>${st.x} × ${st.y}</b>${carry}. Its ones digit goes in the highlighted cell, which you can't write down; keep the tens as your carry.`;
+    case 'carryStore': return `Row ${st.j + 1} is done except for your last carry. It belongs in the highlighted cell (0 if you have no carry).`;
+    case 'carryWrite': return `Write your last carry in the highlighted answer box (leave it blank if you have none).`;
+    case 'recall': { const c = P.cells[st.cell]; return `You need the digit from <b>${cellLabel(c)}</b> (picture block #${c.block + 1}). Which picture have you seen before?`; }
+    case 'sum': return `Add the ${LM.place(st.col)} column: the recalled digits below${st.first ? '' : ' plus your carry'}. ${st.last ? 'This is the last column, so write the result in the highlighted answer box.' : 'Write the ones digit in the highlighted answer box and carry the rest.'}`;
+  }
+}
+function phaseTitle(st) {
+  const P = S.plan;
+  if (st.phase === 'sum') return 'Adding the rows';
+  const j = st.phase; return `Row ${j + 1}: ${P.A} × ${P.b[j]}${j ? ` (shifted ${j} place${j > 1 ? 's' : ''} left)` : ''}`;
+}
+
+function render() {
+  if (S.drill) return renderDrill();
+  renderGrid();
+  const box = $('#coach'), P = S.plan;
+  if (S.review) return renderReview();
+  const credit = ''; $('#credit').textContent = S.credit;
+  if (S.i >= P.steps.length) {
+    box.innerHTML = `<div class="phase"><b>All steps done</b><span>${P.steps.length} of ${P.steps.length}</span></div><p class="instr">Check the answer row for blanks, then submit to see how you did.</p><div class="act"></div><div class="foot"><button type="button" class="btn go" data-primary id="sub2">Submit &amp; check answer</button></div>${credit}`;
+    $('#sub2').onclick = submit; return;
+  }
+  const st = stepAt();
+  let act = '', foot = '';
+  if (st.type === 'store' || st.type === 'carryStore') {
+    const c = P.cells[st.cell];
+    prefetch(c.block);
+    if (S.sub != null && !S.imgs[c.block]) {
+      act = '<p class="status">Loading pictures…</p>'; const mine = S, blk = c.block;
+      ensureBlock(blk).then(() => { if (S === mine) render(); }, () => { if (S === mine) { $('#coach .act').innerHTML = '<p class="status">These pictures could not load. Check your connection, then <button type="button" class="btn" id="retry-load">Try again</button></p>'; $('#retry-load').onclick = render; } });
+    } else if (S.sub == null) {
+      act = `<p class="ask">Which digit goes in this cell?</p><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button type="button" data-d="${d}" aria-label="Digit ${d}">${d}</button>`).join('')}</div>`;
+      foot = '<span class="hint">Click a digit or type it.</span>';
+    } else {
+      act = `<div class="study"><img src="${S.imgs[c.block][S.sub]}" alt="Picture to memorize"></div>`;
+      foot = `<button type="button" class="btn go" data-primary id="memo">I've got it, continue</button><button type="button" class="btn" id="back">Change digit</button><span class="hint">Name it to yourself in a few words. Holds ${esc(cellLabel(c))}.</span>`;
+    }
+  } else if (st.type === 'recall') {
+    const c = P.cells[st.cell];
+    if (!S.imgs[c.block]) { const mine = S; ensureBlock(c.block).then(() => { if (S === mine) render(); }, () => {}); box.innerHTML = '<p class="status">Loading pictures…</p>'; return; }
+    act = `<div class="deck">${S.imgs[c.block].map((src, d) => `<button type="button" class="card${S.pick === d ? ' picked' : ''}" data-d="${d}" aria-label="Picture ${d}"><img src="${src}" alt="">${prefs.labels ? `<span>${d}</span>` : '<span></span>'}</button>`).join('')}</div>`;
+    foot = S.pick != null
+      ? `<span class="verdict">That picture is digit <b>${S.pick}</b>.</span><button type="button" class="btn go" data-primary id="cont">Continue</button>`
+      : '<span class="hint">Click the picture you recognize, or press its number.</span>';
+  } else {
+    if (st.type === 'sum') act = `<div class="chips">${st.cells.map(k => `<span class="chip">Row ${P.cells[k].row + 1}: <b>${S.recalled[k] ?? '?'}</b></span>`).join('')}</div>`;
+    foot = `<button type="button" class="btn go" data-primary id="next">Done, next step</button><span class="hint">Or press Enter.</span>`;
+  }
+  box.innerHTML = `<div class="phase" data-step="${st.type}"><b>${esc(phaseTitle(st))}</b><span>Step ${S.i + 1} of ${P.steps.length}</span></div><p class="instr">${instruction(st)}</p><div class="act">${act}</div><div class="foot">${foot}</div>${credit}`; fitPictures(); markShown(box);
+  box.querySelectorAll('.pad [data-d]').forEach(b => b.onclick = () => { S.sub = +b.dataset.d; render(); });
+  box.querySelectorAll('.card').forEach(b => b.onclick = () => { S.pick = +b.dataset.d; render(); });
+  const on = (id, f) => { const el = box.querySelector('#' + id); if (el) el.onclick = f; };
+  on('memo', () => { S.stored[st.cell] = S.sub; next(); });
+  on('back', () => { S.sub = null; render(); });
+  on('cont', () => { S.recalled[st.cell] = S.pick; next(); });
+  on('next', next);
+}
+function next() { S.i++; S.sub = null; S.pick = null; render(); }
+
+function submit() {
+  if (!S || !S.ready || S.drill) return;
+  S.review = true; render();
+}
+function renderReview() {
+  const P = S.plan, W = P.width;
+  let txt = ''; for (let c = W - 1; c >= 0; c--) txt += (S.answer[c] ?? '') === '' ? '0' : S.answer[c];
+  const blank = Object.values(S.answer).every(v => (v ?? '') === ''), yours = BigInt(txt), good = !blank && yours === P.product;
+  const rows = P.cellList.map(c => {
+    const s = S.stored[c.key], rc = S.recalled[c.key], tags = [];
+    if (s != null && s !== c.truth) tags.push('<span class="tag calc">Calculation slip</span>');
+    if (s != null && rc != null && rc !== s) tags.push('<span class="tag mem">Memory slip</span>');
+    if (s == null || rc == null) tags.push('<span class="tag">Not reached</span>');
+    return `<tr><td data-l="Cell">${esc(cellLabel(c))}</td><td class="n" data-l="Block">#${c.block + 1}</td><td class="n" data-l="Correct">${c.truth}</td><td class="n" data-l="Stored">${s ?? '–'}</td><td class="n" data-l="Recalled">${rc ?? '–'}</td><td data-l="Check">${tags.join(' ') || '<span class="tag okk">✓</span>'}</td></tr>`;
+  }).join('');
+  $('#coach').innerHTML = `<div class="phase"><b>Result</b><span>${P.A} × ${P.B}</span></div>
+    <p class="result ${good ? 'good' : 'bad'}">${good ? `Correct: ${P.product}` : `Not quite: you wrote ${blank ? 'nothing' : yours}, the product is ${P.product}`}</p>
+    ${P.cellList.length ? `<p class="fine" style="margin-top:4px">Each digit you held in a picture: what it should have been, what you stored, and what you recalled. A calculation slip means the stored digit was wrong (an earlier carry error can cause this); a memory slip means you picked a different picture than the one you studied.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Cell</th><th class="n">Block</th><th class="n">Correct</th><th class="n">Stored</th><th class="n">Recalled</th><th>Check</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    <div class="row"><button type="button" class="btn go" data-primary id="again">New random problem</button><button type="button" class="btn" id="retry">Try this one again</button></div>`;
+  $('#again').onclick = () => $('#rnd').click();
+  $('#retry').onclick = start;
+}
+
+$('#start').onclick = start;
+['#inA', '#inB'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); start(); } }));
+const randDigits = k => String(1 + (Math.random() * 9 | 0)) + Array.from({ length: k - 1 }, () => Math.random() * 10 | 0).join('');
+function sizeInputs() { ['#inA', '#inB'].forEach(id => { const el = $(id); el.size = Math.max(3, el.value.length + 1); }); }
+['#inA', '#inB'].forEach(id => $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); sizeInputs(); }));
+$('#size').value = String(prefs.size || 3);
+$('#size').addEventListener('change', () => { prefs.size = +$('#size').value; store.set('pmm.prefs', prefs); });
+$('#rnd').onclick = () => { const k = +$('#size').value; $('#inA').value = randDigits(k); $('#inB').value = randDigits(k); sizeInputs(); start(); };
+$('#submit').onclick = submit;
+$('#grid').addEventListener('input', e => {
+  const el = e.target; if (!el.classList.contains('ans')) return;
+  const v = el.value.replace(/\D/g, '').slice(-1); el.value = v; S.answer[el.dataset.c] = v;
+});
+document.addEventListener('keydown', e => {
+  if (!S || !S.ready) return;
+  const t = e.target;
+  if (t.matches && t.matches('input.ans, input.fill') && e.key === 'Enter') { e.preventDefault(); const p = document.querySelector('[data-primary]'); p && p.click(); return; }
+  if (t.matches && t.matches('input,select,textarea')) return;
+  if (/^[0-9]$/.test(e.key)) { const b = document.querySelector(`#coach [data-d="${e.key}"]`); if (b) { e.preventDefault(); b.click(); } }
+  else if (e.key === 'Enter' && !t.matches('button')) { const p = document.querySelector('[data-primary]'); if (p) { e.preventDefault(); p.click(); } }
+});
+// One picture size for studying and recalling: the largest size at which all ten fit the space,
+// in whichever grid shape (10x1, 5x2, 4x3, 3x4, 2x5) allows the biggest pictures.
+function fitPictures() {
+  const act = document.querySelector('#coach .act'); if (!act) return;
+  const shell = matchMedia('(min-width:640px) and (min-height:460px)').matches;
+  const W = act.clientWidth - 4, H = (shell ? act.clientHeight : innerHeight * .7) - 4, gap = 8, chrome = 6, label = 0;
+  let best = { w: 0, cols: 5 };
+  for (const cols of [2, 3, 4, 5, 10]) {
+    const rows = Math.ceil(10 / cols);
+    const w = Math.floor(Math.min((W - (cols - 1) * gap) / cols - chrome, ((H - (rows - 1) * gap) / rows - chrome - label) * 4 / 3, 360));
+    if (w > best.w) best = { w, cols };
+  }
+  act.style.setProperty('--cw', Math.max(64, best.w) + 'px'); act.style.setProperty('--cols', best.cols);
+}
+const fitObs = new ResizeObserver(fitPictures); fitObs.observe($('#coach'));
+start();
+}
+</script>
+</body></html>
