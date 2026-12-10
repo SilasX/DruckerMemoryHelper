@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hype
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--st);outline-offset:2px}
-@media (min-width:640px) and (min-height:460px){body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}}
+@media (min-width:640px) and (min-height:460px){body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -31,6 +31,8 @@ button{cursor:pointer}
 .meta .btn{height:34px;padding:0 12px;font-size:14px}
 .meta .how summary{height:34px}
 h1{font-size:21px;line-height:1.1;margin:0}
+.sub{margin:3px 0 0;font-size:14px;line-height:1.2;color:var(--mute)}
+.how a,.credit-line a{color:var(--st);text-underline-offset:2px}
 .setup{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .setup input.num{width:auto;min-width:64px;height:40px;padding:0 8px;font:600 18px/1 "IBM Plex Mono",ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
 .setup .x{font-weight:700}
@@ -43,6 +45,7 @@ h1{font-size:21px;line-height:1.1;margin:0}
 .how summary{cursor:pointer;color:var(--mute);height:40px;display:flex;align-items:center}
 .how p{margin:0}.how>div{position:absolute;z-index:5;right:0;top:42px;width:min(340px,80vw);margin:0;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0/.15)}
 .htext{margin-top:8px!important}
+.htext-first{margin:0 0 0!important}
 .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;height:40px}
 .seg button{border:0;background:var(--paper);padding:0 12px;font-weight:700;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
@@ -53,10 +56,10 @@ body[data-mode=drill] .mult,body[data-mode=mult] .drill{display:none!important}
 </style>
 <header class="top">
   <div class="bar">
-    <h1>Picture-memory multiplication</h1>
+    <div class="titles"><h1>Picture-memory multiplication</h1><p class="sub">Using Andrew Drucker's recognition method</p></div>
     <div class="meta">
       <button type="button" class="btn" id="theme" aria-label="Colour theme">Theme: Dark</button>
-      <details class="how"><summary>How it works</summary><div><p>Work the multiplication in your head. Digits of the final answer you may write. Every other digit you store by looking at one picture from a hidden row of ten; the picture's position in the row is the digit. Later you see the whole row, pick the picture that looks familiar, and its position gives the digit back.</p><p class="htext">Memory drill tests the picture trick on its own: you study pictures without being told their digits, then pick each one out of its row of ten. Turn on mental math to add arithmetic between pictures, like a real problem. Web photos are fetched fresh from Wikimedia Commons each session; without a connection the app draws scenes instead.<span id="credit" style="display:block;margin-top:8px;color:var(--mute);font-size:13px"></span></p></div></details>
+      <details class="how"><summary>How it works</summary><div><p class="htext-first">This app uses the recognition method published by Andrew Drucker in <a href="https://people.csail.mit.edu/andyd/rec_method" target="_blank" rel="noopener">&ldquo;Multiplying 10-digit numbers using Flickr: The power of recognition memory&rdquo;</a> (2011).</p><p class="htext">Work the multiplication in your head. Digits of the final answer you may write. Every other digit you store by looking at one picture from a hidden row of ten; the picture's position in the row is the digit. Later you see the whole row, pick the picture that looks familiar, and its position gives the digit back.</p><p class="htext">Memory drill tests the picture trick on its own: you study pictures without being told their digits, then pick each one out of its row of ten. Turn on mental math to add arithmetic between pictures, like a real problem. Web photos are fetched fresh from Wikimedia Commons each session; without a connection the app draws scenes instead.<span id="credit" style="display:block;margin-top:8px;color:var(--mute);font-size:13px"></span></p></div></details>
     </div>
     <div class="setup">
       <div class="seg" role="group" aria-label="Mode"><button type="button" id="mMult" aria-pressed="true">Multiply</button><button type="button" id="mDrill" aria-pressed="false">Memory drill</button></div>
@@ -164,6 +167,11 @@ th.n{text-align:right}
 </style>
   <section class="coach" id="coach" aria-live="polite"><p class="status">Preparing pictures…</p></section>
 </main>
+
+<style>
+.credit-line{max-width:1240px;width:100%;margin:0 auto;padding:0 14px 8px;font-size:13px;color:var(--mute)}
+</style>
+<footer class="credit-line">By Silas Barta &middot; <a href="https://github.com/SilasX/DruckerMemoryHelper" target="_blank" rel="noopener">Source code on GitHub</a></footer>
 
 <script>
 {
